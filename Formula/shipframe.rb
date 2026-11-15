@@ -1,16 +1,16 @@
 class Shipframe < Formula
   desc "AI coding workflows for teams that plan, prove, and ship"
   homepage "https://shipframe.hackeruna.com/"
-  url "https://github.com/juanitourquiza/shipframe/archive/refs/tags/v1.1.1.tar.gz"
-  sha256 "32dcdc04797887aacf80d8a885f85149681f95b814c142cdc9498afbcc674e89"
+  url "https://github.com/juanitourquiza/shipframe/archive/refs/tags/v1.2.0.tar.gz"
+  sha256 "f53ef8113fffdc7a0ddfcc08f20a3e58879d9a13e1c0da2f07f1aab9aae9560e"
   license "MIT"
 
   depends_on "node"
   depends_on "python@3.14"
 
   resource "readme" do
-    url "https://raw.githubusercontent.com/juanitourquiza/shipframe/v1.1.1/README.md"
-    sha256 "56c4d049ce640a45c5056f8fe2b0000aa37a45a423f30567dc4b1980748a08df"
+    url "https://raw.githubusercontent.com/juanitourquiza/shipframe/v1.2.0/README.md"
+    sha256 "790a250601f5ff44a99b424888dcf1a52c5441f6f0989c73fdb95094cefc7ce9"
   end
 
   def install
@@ -37,6 +37,7 @@ class Shipframe < Formula
         install --doctor       Run diagnostics. Use --repo-only for CI-safe checks.
         install --repair       Repair ShipFrame-owned artifacts. Dry-run unless --yes is passed.
         install --uninstall    Remove ShipFrame-owned artifacts. Dry-run unless --yes is passed.
+        star                   Star the ShipFrame GitHub repo (uses your gh login).
 
       Examples:
         shipframe install --codex
@@ -81,6 +82,9 @@ class Shipframe < Formula
           fi
           exec "#{libexec}/install.sh" "$@"
           ;;
+        star)
+          exec "#{libexec}/install.sh" --star
+          ;;
         -h|--help|help|"")
           usage
           ;;
@@ -93,11 +97,24 @@ class Shipframe < Formula
     BASH
   end
 
+  def caveats
+    <<~EOS
+      If ShipFrame saves you time, star it on GitHub:
+
+        shipframe star
+
+      or visit https://github.com/juanitourquiza/shipframe
+    EOS
+  end
+
   test do
     assert_match "Usage: shipframe", shell_output("#{bin}/shipframe --help")
     assert_match "--doctor", shell_output("#{bin}/shipframe install --help")
     assert_match "--codex-agents", shell_output("#{bin}/shipframe install --help")
     assert_match "--pr-review", shell_output("#{bin}/shipframe install --help")
+    assert_match "--star", shell_output("#{bin}/shipframe install --help")
+    assert_match "--no-star-ask", shell_output("#{bin}/shipframe install --help")
+    assert_match "Star the ShipFrame GitHub repo", shell_output("#{bin}/shipframe --help")
     assert_match "Doctor summary:", shell_output("#{bin}/shipframe install --doctor --repo-only")
 
     home = testpath/"home"
