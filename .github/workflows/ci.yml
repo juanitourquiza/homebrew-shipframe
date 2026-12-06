@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Set up Homebrew on Linux
         if: runner.os == 'Linux'
-        uses: Homebrew/actions/setup-homebrew@master
+        uses: Homebrew/actions/setup-homebrew@main
       - name: Register checked-out repository as a local tap
         run: |
           tap_dir="$(brew --repository)/Library/Taps/juanitourquiza/homebrew-shipframe"
