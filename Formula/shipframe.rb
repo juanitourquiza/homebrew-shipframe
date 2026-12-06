@@ -80,10 +80,10 @@ class Shipframe < Formula
           if [ "$project_dir_set" = false ]; then
             set -- --project-dir "$project_dir" "$@"
           fi
-          exec "#{libexec}/install.sh" "$@"
+          SHIPFRAME_SOURCE_DIR="#{opt_libexec}" exec "#{opt_libexec}/install.sh" "$@"
           ;;
         star)
-          exec "#{libexec}/install.sh" --star
+          SHIPFRAME_SOURCE_DIR="#{opt_libexec}" exec "#{opt_libexec}/install.sh" --star
           ;;
         -h|--help|help|"")
           usage
@@ -99,6 +99,13 @@ class Shipframe < Formula
 
   def caveats
     <<~EOS
+      Next step: connect ShipFrame to your agent, for example:
+
+        shipframe install --claude     # or --codex, --opencode, --all
+
+      After `brew upgrade shipframe`, re-run the same `shipframe install`
+      command so linked skills follow the new version.
+
       If ShipFrame saves you time, star it on GitHub:
 
         shipframe star
