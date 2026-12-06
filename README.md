@@ -4,7 +4,7 @@
 
 <p align="center"><a href="https://shipframe.hackeruna.com/#install">Install with Homebrew</a> · <a href="https://shipframe.hackeruna.com/#demo">Watch the 30-second demo</a> · <a href="https://github.com/juanitourquiza/shipframe">Visit & star on GitHub</a> · <a href="https://github.com/juanitourquiza/shipframe/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/juanitourquiza/shipframe/security">Security</a> · <a href="https://github.com/juanitourquiza/shipframe/blob/main/CONTRIBUTING.md">Contributing</a></p>
 
-Install ShipFrame on macOS with Homebrew:
+Install ShipFrame on macOS or Linux with Homebrew:
 
 ```bash
 brew tap juanitourquiza/shipframe
@@ -23,7 +23,7 @@ brew trust --formula juanitourquiza/shipframe/shipframe
 brew install shipframe
 ```
 
-Pull requests run the formula style check, strict online audit, release livecheck, source install, and formula smoke test on macOS.
+Pull requests run the formula style check, strict online audit, release livecheck, source install, and formula smoke test on macOS and Linux.
 
 ## Optional: AI PR/MR reviewer
 
@@ -92,6 +92,7 @@ shipframe install --claude
 shipframe install --openwork
 shipframe install --opencode
 shipframe install --codex
+shipframe install --agents   # Cursor, Gemini CLI, Copilot, Windsurf, Cline, ... (run in your project)
 shipframe install --all
 ```
 
@@ -101,6 +102,9 @@ compatible physical skill copies introduced in v0.7.4 and exposes installer
 maintenance commands through the same wrapper:
 
 ```bash
+shipframe --version
+shipframe upgrade            # after `brew upgrade shipframe`: re-link every installed target
+shipframe doctor             # same as install --doctor
 shipframe install --doctor --repo-only
 shipframe install --doctor
 shipframe install --repair --opencode --yes

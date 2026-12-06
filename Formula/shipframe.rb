@@ -1,16 +1,21 @@
 class Shipframe < Formula
   desc "AI coding workflows for teams that plan, prove, and ship"
   homepage "https://shipframe.hackeruna.com/"
-  url "https://github.com/juanitourquiza/shipframe/archive/refs/tags/v1.2.0.tar.gz"
-  sha256 "f53ef8113fffdc7a0ddfcc08f20a3e58879d9a13e1c0da2f07f1aab9aae9560e"
+  url "https://github.com/juanitourquiza/shipframe/archive/refs/tags/v1.3.0.tar.gz"
+  sha256 "d3a60f79bdff440f43224f6be456a51c840dcdcb982f55e1241ed0e9dd4005fa"
   license "MIT"
+
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
 
   depends_on "node"
   depends_on "python@3.14"
 
   resource "readme" do
-    url "https://raw.githubusercontent.com/juanitourquiza/shipframe/v1.2.0/README.md"
-    sha256 "790a250601f5ff44a99b424888dcf1a52c5441f6f0989c73fdb95094cefc7ce9"
+    url "https://raw.githubusercontent.com/juanitourquiza/shipframe/v1.3.0/README.md"
+    sha256 "4a3ab47b6b55bb749cf24ac7171c5594ce596ed35823b339f55bba1dd5b23fb3"
   end
 
   def install
@@ -32,15 +37,23 @@ class Shipframe < Formula
         install --opencode     Install for OpenCode (skills + converted agents + prompt router).
         install --codex        Install for Codex CLI (skills + workflow + optional prompt hook).
         install --codex-agents Install optional native Codex explorer/reviewer roles (use with --codex).
+        install --agents       Install for AGENTS.md agents (Cursor, Gemini CLI, Copilot,
+                               Windsurf, Cline, ...) in the current project.
         install --all          Install for Claude Code, OpenCode, and Codex.
         install --pr-review   Install optional AI PR review (requires a target + provider).
         install --doctor       Run diagnostics. Use --repo-only for CI-safe checks.
         install --repair       Repair ShipFrame-owned artifacts. Dry-run unless --yes is passed.
         install --uninstall    Remove ShipFrame-owned artifacts. Dry-run unless --yes is passed.
+        upgrade                Re-run install for every recorded target (after brew upgrade).
+        doctor                 Shortcut for install --doctor.
+        uninstall              Shortcut for install --uninstall (dry-run unless --yes).
+        version, --version     Print the ShipFrame version.
         star                   Star the ShipFrame GitHub repo (uses your gh login).
 
       Examples:
         shipframe install --codex
+        shipframe install --agents
+        shipframe upgrade
         shipframe install --codex --codex-agents
         shipframe install --doctor --repo-only
         shipframe install --doctor
@@ -80,10 +93,22 @@ class Shipframe < Formula
           if [ "$project_dir_set" = false ]; then
             set -- --project-dir "$project_dir" "$@"
           fi
-          exec "#{libexec}/install.sh" "$@"
+          SHIPFRAME_SOURCE_DIR="#{opt_libexec}" exec "#{opt_libexec}/install.sh" "$@"
+          ;;
+        upgrade|doctor|uninstall)
+          cmd="$1"
+          shift
+          case "$cmd" in
+            upgrade) exec "$0" install upgrade "$@" ;;
+            doctor) exec "$0" install --doctor "$@" ;;
+            uninstall) exec "$0" install --uninstall "$@" ;;
+          esac
+          ;;
+        version|--version|-V)
+          echo "shipframe #{version}"
           ;;
         star)
-          exec "#{libexec}/install.sh" --star
+          SHIPFRAME_SOURCE_DIR="#{opt_libexec}" exec "#{opt_libexec}/install.sh" --star
           ;;
         -h|--help|help|"")
           usage
@@ -99,6 +124,13 @@ class Shipframe < Formula
 
   def caveats
     <<~EOS
+      Next step: connect ShipFrame to your agent, for example:
+
+        shipframe install --claude     # or --codex, --opencode, --all
+
+      After `brew upgrade shipframe`, run `shipframe upgrade` so every
+      installed agent target follows the new version.
+
       If ShipFrame saves you time, star it on GitHub:
 
         shipframe star
@@ -109,6 +141,8 @@ class Shipframe < Formula
 
   test do
     assert_match "Usage: shipframe", shell_output("#{bin}/shipframe --help")
+    assert_match "shipframe #{version}", shell_output("#{bin}/shipframe --version")
+    assert_match "--agents", shell_output("#{bin}/shipframe install --help")
     assert_match "--doctor", shell_output("#{bin}/shipframe install --help")
     assert_match "--codex-agents", shell_output("#{bin}/shipframe install --help")
     assert_match "--pr-review", shell_output("#{bin}/shipframe install --help")

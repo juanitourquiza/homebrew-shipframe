@@ -10,14 +10,21 @@ permissions:
 
 jobs:
   formula:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Homebrew on Linux
+        if: runner.os == 'Linux'
+        uses: Homebrew/actions/setup-homebrew@main
       - name: Register checked-out repository as a local tap
         run: |
           tap_dir="$(brew --repository)/Library/Taps/juanitourquiza/homebrew-shipframe"
           mkdir -p "$(dirname "$tap_dir")"
-          ln -s "$GITHUB_WORKSPACE" "$tap_dir"
+          [ -e "$tap_dir" ] || ln -s "$GITHUB_WORKSPACE" "$tap_dir"
       - name: Trust the local tap (Homebrew 6 Tap Trust)
         run: |
           # Homebrew 6 requires explicit trust before loading third-party tap
