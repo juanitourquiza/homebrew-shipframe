@@ -5,6 +5,11 @@ class Shipframe < Formula
   sha256 "f53ef8113fffdc7a0ddfcc08f20a3e58879d9a13e1c0da2f07f1aab9aae9560e"
   license "MIT"
 
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
+
   depends_on "node"
   depends_on "python@3.14"
 
@@ -32,15 +37,23 @@ class Shipframe < Formula
         install --opencode     Install for OpenCode (skills + converted agents + prompt router).
         install --codex        Install for Codex CLI (skills + workflow + optional prompt hook).
         install --codex-agents Install optional native Codex explorer/reviewer roles (use with --codex).
+        install --agents       Install for AGENTS.md agents (Cursor, Gemini CLI, Copilot,
+                               Windsurf, Cline, ...) in the current project.
         install --all          Install for Claude Code, OpenCode, and Codex.
         install --pr-review   Install optional AI PR review (requires a target + provider).
         install --doctor       Run diagnostics. Use --repo-only for CI-safe checks.
         install --repair       Repair ShipFrame-owned artifacts. Dry-run unless --yes is passed.
         install --uninstall    Remove ShipFrame-owned artifacts. Dry-run unless --yes is passed.
+        upgrade                Re-run install for every recorded target (after brew upgrade).
+        doctor                 Shortcut for install --doctor.
+        uninstall              Shortcut for install --uninstall (dry-run unless --yes).
+        version, --version     Print the ShipFrame version.
         star                   Star the ShipFrame GitHub repo (uses your gh login).
 
       Examples:
         shipframe install --codex
+        shipframe install --agents
+        shipframe upgrade
         shipframe install --codex --codex-agents
         shipframe install --doctor --repo-only
         shipframe install --doctor
@@ -82,6 +95,18 @@ class Shipframe < Formula
           fi
           SHIPFRAME_SOURCE_DIR="#{opt_libexec}" exec "#{opt_libexec}/install.sh" "$@"
           ;;
+        upgrade|doctor|uninstall)
+          cmd="$1"
+          shift
+          case "$cmd" in
+            upgrade) exec "$0" install upgrade "$@" ;;
+            doctor) exec "$0" install --doctor "$@" ;;
+            uninstall) exec "$0" install --uninstall "$@" ;;
+          esac
+          ;;
+        version|--version|-V)
+          echo "shipframe #{version}"
+          ;;
         star)
           SHIPFRAME_SOURCE_DIR="#{opt_libexec}" exec "#{opt_libexec}/install.sh" --star
           ;;
@@ -103,8 +128,8 @@ class Shipframe < Formula
 
         shipframe install --claude     # or --codex, --opencode, --all
 
-      After `brew upgrade shipframe`, re-run the same `shipframe install`
-      command so linked skills follow the new version.
+      After `brew upgrade shipframe`, run `shipframe upgrade` so every
+      installed agent target follows the new version.
 
       If ShipFrame saves you time, star it on GitHub:
 
@@ -116,6 +141,8 @@ class Shipframe < Formula
 
   test do
     assert_match "Usage: shipframe", shell_output("#{bin}/shipframe --help")
+    assert_match "shipframe #{version}", shell_output("#{bin}/shipframe --version")
+    assert_match "--agents", shell_output("#{bin}/shipframe install --help")
     assert_match "--doctor", shell_output("#{bin}/shipframe install --help")
     assert_match "--codex-agents", shell_output("#{bin}/shipframe install --help")
     assert_match "--pr-review", shell_output("#{bin}/shipframe install --help")
