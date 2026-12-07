@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Authenticated GitHub API calls: anonymous audit/livecheck requests share the
+# runner IP's 60/hour limit and fail intermittently on macOS runners.
+env:
+  HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+
 jobs:
   formula:
     strategy:
