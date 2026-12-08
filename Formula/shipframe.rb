@@ -1,8 +1,8 @@
 class Shipframe < Formula
   desc "AI coding workflows for teams that plan, prove, and ship"
   homepage "https://shipframe.hackeruna.com/"
-  url "https://github.com/juanitourquiza/shipframe/archive/refs/tags/v1.6.2.tar.gz"
-  sha256 "4ec1fd5560d39882d9c90eccd6f8202e3c4a53bd5abfa444461be10d69050e9a"
+  url "https://github.com/juanitourquiza/shipframe/archive/refs/tags/v1.6.3.tar.gz"
+  sha256 "4ccc1cb1fed78e4e653f33d6ab81bc814a2c777965bdeae9ef128c61490c3ab8"
   license "MIT"
 
   livecheck do
@@ -14,7 +14,7 @@ class Shipframe < Formula
   depends_on "python@3.14"
 
   resource "readme" do
-    url "https://raw.githubusercontent.com/juanitourquiza/shipframe/v1.6.2/README.md"
+    url "https://raw.githubusercontent.com/juanitourquiza/shipframe/v1.6.3/README.md"
     sha256 "7fe036ccc4b176746be21da44ef7e791057957e785b262066e561f8c1e3d0121"
   end
 
