@@ -44,6 +44,8 @@ class Shipframe < Formula
         install --doctor       Run diagnostics. Use --repo-only for CI-safe checks.
         install --repair       Repair ShipFrame-owned artifacts. Dry-run unless --yes is passed.
         install --uninstall    Remove ShipFrame-owned artifacts. Dry-run unless --yes is passed.
+        init                   Detect this project's stack and write .shipframe/profile.md
+                               (--dry-run to preview).
         upgrade                Re-run install for every recorded target (after brew upgrade).
         doctor                 Shortcut for install --doctor.
         uninstall              Shortcut for install --uninstall (dry-run unless --yes).
@@ -95,10 +97,11 @@ class Shipframe < Formula
           fi
           SHIPFRAME_SOURCE_DIR="#{opt_libexec}" exec "#{opt_libexec}/install.sh" "$@"
           ;;
-        upgrade|doctor|uninstall)
+        init|upgrade|doctor|uninstall)
           cmd="$1"
           shift
           case "$cmd" in
+            init) exec "$0" install init "$@" ;;
             upgrade) exec "$0" install upgrade "$@" ;;
             doctor) exec "$0" install --doctor "$@" ;;
             uninstall) exec "$0" install --uninstall "$@" ;;
@@ -150,6 +153,12 @@ class Shipframe < Formula
     assert_match "--no-star-ask", shell_output("#{bin}/shipframe install --help")
     assert_match "Star the ShipFrame GitHub repo", shell_output("#{bin}/shipframe --help")
     assert_match "Doctor summary:", shell_output("#{bin}/shipframe install --doctor --repo-only")
+
+    project = testpath/"project"
+    project.mkpath
+    (project/"go.mod").write "module example.com/app\n"
+    cd(project) { system bin/"shipframe", "init" }
+    assert_match "### go", (project/".shipframe/profile.md").read
 
     home = testpath/"home"
     with_env("HOME" => home.to_s, "XDG_STATE_HOME" => (testpath/"state").to_s) do
