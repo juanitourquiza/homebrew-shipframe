@@ -1,8 +1,8 @@
 class Shipframe < Formula
   desc "AI coding workflows for teams that plan, prove, and ship"
   homepage "https://shipframe.hackeruna.com/"
-  url "https://github.com/juanitourquiza/shipframe/archive/refs/tags/v1.6.3.tar.gz"
-  sha256 "4ccc1cb1fed78e4e653f33d6ab81bc814a2c777965bdeae9ef128c61490c3ab8"
+  url "https://github.com/juanitourquiza/shipframe/archive/refs/tags/v1.7.0.tar.gz"
+  sha256 "47b14026e51e785a46ff131e303f8249fd0656e3f4184a451e8461001dd3ba8d"
   license "MIT"
 
   livecheck do
@@ -14,8 +14,8 @@ class Shipframe < Formula
   depends_on "python@3.14"
 
   resource "readme" do
-    url "https://raw.githubusercontent.com/juanitourquiza/shipframe/v1.6.3/README.md"
-    sha256 "7fe036ccc4b176746be21da44ef7e791057957e785b262066e561f8c1e3d0121"
+    url "https://raw.githubusercontent.com/juanitourquiza/shipframe/v1.7.0/README.md"
+    sha256 "69d69840570946b8efafe5ab09a977e81f34686ab597052fe8732727e24d6419"
   end
 
   def install
@@ -44,6 +44,8 @@ class Shipframe < Formula
         install --doctor       Run diagnostics. Use --repo-only for CI-safe checks.
         install --repair       Repair ShipFrame-owned artifacts. Dry-run unless --yes is passed.
         install --uninstall    Remove ShipFrame-owned artifacts. Dry-run unless --yes is passed.
+        init                   Detect this project's stack and write .shipframe/profile.md
+                               (--dry-run to preview).
         upgrade                Re-run install for every recorded target (after brew upgrade).
         doctor                 Shortcut for install --doctor.
         uninstall              Shortcut for install --uninstall (dry-run unless --yes).
@@ -95,10 +97,11 @@ class Shipframe < Formula
           fi
           SHIPFRAME_SOURCE_DIR="#{opt_libexec}" exec "#{opt_libexec}/install.sh" "$@"
           ;;
-        upgrade|doctor|uninstall)
+        init|upgrade|doctor|uninstall)
           cmd="$1"
           shift
           case "$cmd" in
+            init) exec "$0" install init "$@" ;;
             upgrade) exec "$0" install upgrade "$@" ;;
             doctor) exec "$0" install --doctor "$@" ;;
             uninstall) exec "$0" install --uninstall "$@" ;;
@@ -150,6 +153,12 @@ class Shipframe < Formula
     assert_match "--no-star-ask", shell_output("#{bin}/shipframe install --help")
     assert_match "Star the ShipFrame GitHub repo", shell_output("#{bin}/shipframe --help")
     assert_match "Doctor summary:", shell_output("#{bin}/shipframe install --doctor --repo-only")
+
+    project = testpath/"project"
+    project.mkpath
+    (project/"go.mod").write "module example.com/app\n"
+    cd(project) { system bin/"shipframe", "init" }
+    assert_match "### go", (project/".shipframe/profile.md").read
 
     home = testpath/"home"
     with_env("HOME" => home.to_s, "XDG_STATE_HOME" => (testpath/"state").to_s) do
